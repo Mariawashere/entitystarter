@@ -1,16 +1,25 @@
 import db from './db.js'
 import Produkt from './produkt.js';
 
-export async function getAll() {
+export async function serach (searchQuery) {
+ const productRows = await db.query(/*SQL*/ `SELECT produkt_id, ean, produkter.navn, pris, kategorier.navn AS kategori
+    FROM produkter
+    JOIN kategorier
+    on produkter.kategori_id = kategorier.id
+ 
+    WHERE produkter.navn ILIKE '%${searchQuery}%'
+    `);
+}
+export async function getAll(limit=10, offset=0, sortBy='navn', sortDir='ASC') {
   const productRows = await db.query(/*SQL*/ `SELECT produkt_id, ean, produkter.navn, pris, kategorier.navn AS kategori
     FROM produkter
     JOIN kategorier
     ON produkter.kategori_id = kategorier.id
 
-    ORDER BY kategori ASC, navn DESC
+    ORDER BY ${sortBy} ${sortDir}
 
-    LIMIT 10
-    OFFSET 20
+    LIMIT ${limit}
+    OFFSET ${offset}
     `);
   
   const products = productRows.rows.map( row => new Produkt(row));
